@@ -1,14 +1,16 @@
 import gleam/erlang/process
 import gleam/int
 import gleam/io
+import gleam/list
 
 pub fn main() -> Nil {
-  let result = run_query()
-  io.println(int.to_string(result))
+  list.range(0, 5)
+  |> list.map(run_query)
+  |> list.each(fn(a) { io.println(int.to_string(a)) })
   Nil
 }
 
-fn run_query() -> Int {
+fn run_query(a: Int) -> Int {
   process.sleep(2000)
-  10
+  a
 }
