@@ -3,7 +3,7 @@ import todo_list
 
 pub fn adds_one_todo_test() {
   let list =
-    todo_list.new() |> todo_list.add_todo(#(Date(2024, April, 1), "Test"))
+    todo_list.new() |> todo_list.add_entry(#(Date(2024, April, 1), "Test"))
 
   let expected = ["Test"]
 
@@ -13,8 +13,8 @@ pub fn adds_one_todo_test() {
 pub fn adds_more_todos_test() {
   let list =
     todo_list.new()
-    |> todo_list.add_todo(#(Date(2024, April, 1), "Test"))
-    |> todo_list.add_todo(#(Date(2024, April, 1), "Test 2"))
+    |> todo_list.add_entry(#(Date(2024, April, 1), "Test"))
+    |> todo_list.add_entry(#(Date(2024, April, 1), "Test 2"))
 
   let expected = ["Test 2", "Test"]
 
@@ -24,9 +24,9 @@ pub fn adds_more_todos_test() {
 pub fn gets_correct_todos_test() {
   let list =
     todo_list.new()
-    |> todo_list.add_todo(#(Date(2024, April, 1), "Test"))
-    |> todo_list.add_todo(#(Date(2024, April, 1), "Test 2"))
-    |> todo_list.add_todo(#(Date(2025, April, 1), "Test 3"))
+    |> todo_list.add_entry(#(Date(2024, April, 1), "Test"))
+    |> todo_list.add_entry(#(Date(2024, April, 1), "Test 2"))
+    |> todo_list.add_entry(#(Date(2025, April, 1), "Test 3"))
 
   let expected = ["Test 3"]
 

@@ -11,7 +11,7 @@ pub fn new() -> TodoList {
   dict.new()
 }
 
-pub fn add_todo(d: TodoList, entry: #(Date, String)) -> TodoList {
+pub fn add_entry(d: TodoList, entry: #(Date, String)) -> TodoList {
   let current = get(d, entry.0)
   d |> dict.insert(entry.0, [entry.1, ..current])
 }
