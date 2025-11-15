@@ -28,3 +28,20 @@ pub fn entries(todo_list: TodoList, date: Date) -> List(Entry) {
   |> dict.values()
   |> list.filter(fn(entry) { entry.date == date })
 }
+
+pub fn update_entry(
+  todo_list: TodoList,
+  id: Int,
+  update: fn(Entry) -> Entry,
+) -> TodoList {
+  case dict.get(todo_list.entries, id) {
+    Ok(value) -> {
+      let updated =
+        todo_list.entries
+        |> dict.delete(id)
+        |> dict.insert(id, update(value))
+      TodoList(..todo_list, entries: updated)
+    }
+    Error(_) -> todo_list
+  }
+}
