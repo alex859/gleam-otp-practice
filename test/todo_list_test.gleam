@@ -45,7 +45,10 @@ pub fn updates_todo_test() {
     |> todo_list.add_entry(Entry(Date(2024, April, 1), "Test 2"))
 
   let updated =
-    list |> todo_list.update_entry(2, fn(current) { Entry(..current, date: Date(2026, January, 1)) })
+    list
+    |> todo_list.update_entry(2, fn(current) {
+      Entry(..current, date: Date(2026, January, 1))
+    })
 
   let expected = [Entry(Date(2026, January, 1), "Test 2")]
 
@@ -59,7 +62,10 @@ pub fn does_not_change_if_id_missing_test() {
     |> todo_list.add_entry(Entry(Date(2024, April, 1), "Test 2"))
 
   let updated =
-    list |> todo_list.update_entry(5, fn(current) { Entry(..current, date: Date(2026, January, 1)) })
+    list
+    |> todo_list.update_entry(5, fn(current) {
+      Entry(..current, date: Date(2026, January, 1))
+    })
 
   assert updated == list
 }
