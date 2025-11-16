@@ -1,11 +1,9 @@
-import gleam/erlang/atom
-import gleam/dynamic
+import gleam/otp/actor
 import todo_list_cache
 import gleam/time/calendar.{December, Date}
 import todo_list_server
 
 pub fn main() -> Nil {
-  
   let cache = todo_list_cache.start()
   let cicci = todo_list_cache.get_todo_list_server(cache, "cicci")
   
