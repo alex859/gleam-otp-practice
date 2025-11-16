@@ -1,9 +1,9 @@
 import gleam/otp/actor
 import gleam/dict.{type Dict}
-import todo_list_server
+import todo_list_server.{type TodoListServer}
 import gleam/erlang/process.{type Subject}
 
-pub fn start() -> Subject(Message) {
+pub fn start() -> TodoListCache {
   let assert Ok(subject) =
     actor.new(dict.new())
     |> actor.on_message(handle_message)
@@ -33,8 +33,12 @@ fn handle_message(
   }
 }
 
+pub fn get_todo_list_server(cache: TodoListCache, name: String) -> TodoListServer {
+  actor.call(cache, waiting:10, sending: GetTodoList(_, name))
+}
+
 pub type Message {
   GetTodoList(Subject(TodoListServer), name: String)
 }
 
-type TodoListServer = Subject(todo_list_server.Message)
+pub type TodoListCache = Subject(Message)
