@@ -8,6 +8,7 @@ import todo_list.{type TodoList}
 pub fn start() -> TodoListDatabase {
   let assert Ok(subject) =
     actor.new(Nil)
+    |> actor.named(process.new_name("database"))
     |> actor.on_message(handle_message)
     |> actor.start
 
