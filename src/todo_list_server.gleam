@@ -24,7 +24,7 @@ fn handle_message(
   message: Message,
 ) -> actor.Next(TodoList, Message) {
   case message {
-    AddEntry(entry:) -> {
+    AddEntry(entry) -> {
       state |> todo_list.add_entry(Entry(entry.0, entry.1)) |> actor.continue
     }
     GetEntries(subject, date) -> {
