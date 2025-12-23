@@ -1,7 +1,14 @@
-import gleam/otp/actor
 import gleam/dict.{type Dict}
-import todo_list_server.{type TodoListServer}
 import gleam/erlang/process.{type Subject}
+import gleam/otp/actor
+import todo_list_server.{type TodoListServer}
+
+pub type TodoListCache =
+  Subject(Message)
+
+pub type Message {
+  GetTodoList(Subject(TodoListServer), name: String)
+}
 
 pub fn start() -> TodoListCache {
   let assert Ok(subject) =
@@ -13,7 +20,7 @@ pub fn start() -> TodoListCache {
 
 fn handle_message(
   current_state: Dict(String, TodoListServer),
-  message: Message
+  message: Message,
 ) -> actor.Next(Dict(String, TodoListServer), Message) {
   case message {
     GetTodoList(subject, name) -> {
@@ -33,12 +40,10 @@ fn handle_message(
   }
 }
 
-pub fn get_todo_list_server(cache: TodoListCache, name: String) -> TodoListServer {
-  actor.call(cache, waiting:10, sending: GetTodoList(_, name))
+pub fn get_todo_list_server(
+  cache: TodoListCache,
+  name: String,
+) -> TodoListServer {
+  actor.call(cache, waiting: 10, sending: GetTodoList(_, name))
 }
 
-pub type Message {
-  GetTodoList(Subject(TodoListServer), name: String)
-}
-
-pub type TodoListCache = Subject(Message)
