@@ -3,6 +3,14 @@ import gleam/otp/actor
 import gleam/time/calendar.{type Date}
 import todo_list.{type Entry, type TodoList, Entry}
 
+pub type TodoListServer =
+  Subject(Message)
+
+pub type Message {
+  AddEntry(entry: #(Date, String))
+  GetEntries(Subject(List(Entry)), date: Date)
+}
+
 pub fn start() -> TodoListServer {
   let assert Ok(subject) =
     actor.new(todo_list.new())
@@ -28,19 +36,10 @@ fn handle_message(
 }
 
 pub fn add_entry(server: TodoListServer, entry: #(Date, String)) {
-  actor.send(
-    server,
-    AddEntry(entry),
-  )
+  actor.send(server, AddEntry(entry))
 }
 
 pub fn get_entries(server: TodoListServer, date: Date) -> List(Entry) {
   actor.call(server, waiting: 10, sending: GetEntries(_, date))
 }
 
-pub type Message {
-  AddEntry(entry: #(Date, String))
-  GetEntries(Subject(List(Entry)), date: Date)
-}
-
-pub type TodoListServer = Subject(Message)
