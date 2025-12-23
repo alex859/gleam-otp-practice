@@ -42,4 +42,3 @@ pub fn add_entry(server: TodoListServer, entry: #(Date, String)) {
 pub fn get_entries(server: TodoListServer, date: Date) -> List(Entry) {
   actor.call(server, waiting: 10, sending: GetEntries(_, date))
 }
-
