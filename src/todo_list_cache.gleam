@@ -13,7 +13,6 @@ pub type Message {
 
 pub fn start() -> TodoListCache {
   let database = todo_list_store.start()
-  todo_list_store.start()
   let assert Ok(subject) =
     actor.new(#(database, dict.new()))
     |> actor.on_message(handle_message)
@@ -36,7 +35,7 @@ fn handle_message(
     GetTodoList(subject, name) -> {
       case dict.get(current_cache, name) {
         Error(_) -> {
-          let new_server = todo_list_server.start("name", database)
+          let new_server = todo_list_server.start(name, database)
           let new_state = dict.insert(current_cache, name, new_server)
           process.send(subject, new_server)
           actor.continue(#(database, new_state))

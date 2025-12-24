@@ -16,8 +16,9 @@ pub fn start(
   name: String,
   database: Subject(todo_list_store.Message),
 ) -> TodoListServer {
+  let stored = todo_list_store.read(database, name)
   let assert Ok(subject) =
-    actor.new(#(name, todo_list.new(), database))
+    actor.new(#(name, stored, database))
     |> actor.on_message(handle_message)
     |> actor.start
   subject.data
