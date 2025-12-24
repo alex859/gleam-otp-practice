@@ -11,24 +11,26 @@ pub type Message {
   GetEntries(Subject(List(Entry)), date: Date)
 }
 
-pub fn start() -> TodoListServer {
+pub fn start(name: String) -> TodoListServer {
   let assert Ok(subject) =
-    actor.new(todo_list.new())
+    actor.new(#(name, todo_list.new()))
     |> actor.on_message(handle_message)
     |> actor.start
   subject.data
 }
 
 fn handle_message(
-  state: TodoList,
+  state: #(String, TodoList),
   message: Message,
-) -> actor.Next(TodoList, Message) {
+) -> actor.Next(#(String, TodoList), Message) {
+  let #(name, the_list) = state
   case message {
     AddEntry(entry) -> {
-      state |> todo_list.add_entry(Entry(entry.0, entry.1)) |> actor.continue
+      let new_list = the_list |> todo_list.add_entry(Entry(entry.0, entry.1))
+      actor.continue(#(name, new_list))
     }
     GetEntries(subject, date) -> {
-      let entries = todo_list.entries(state, date)
+      let entries = the_list |> todo_list.entries(date)
       process.send(subject, entries)
       actor.continue(state)
     }

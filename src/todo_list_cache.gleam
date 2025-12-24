@@ -26,7 +26,7 @@ fn handle_message(
     GetTodoList(subject, name) -> {
       case dict.get(current_state, name) {
         Error(_) -> {
-          let new_server = todo_list_server.start()
+          let new_server = todo_list_server.start("name")
           let new_state = dict.insert(current_state, name, new_server)
           process.send(subject, new_server)
           actor.continue(new_state)
