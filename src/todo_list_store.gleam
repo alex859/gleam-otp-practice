@@ -57,7 +57,6 @@ fn handle_message(state: Nil, message: Message) -> actor.Next(Nil, Message) {
       }
     }
     Delete(list_name:) -> {
-      let file_name = list_name |> to_filename
       let deletion_result = list_name |> to_filename |> simplifile.delete()
       case deletion_result {
         Error(e) -> {
@@ -65,7 +64,6 @@ fn handle_message(state: Nil, message: Message) -> actor.Next(Nil, Message) {
           Nil
         }
         Ok(_) -> {
-          echo "deleted: " <> file_name
           Nil
         }
       }

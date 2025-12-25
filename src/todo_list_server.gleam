@@ -1,6 +1,5 @@
 import gleam/erlang/process.{type Subject}
 import gleam/io
-import gleam/list
 import gleam/otp/actor
 import gleam/time/calendar.{type Date}
 import todo_list.{type Entry, type TodoList, Entry}
