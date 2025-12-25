@@ -1,4 +1,4 @@
-import gleam/time/calendar.{April, Date}
+import gleam/time/calendar.{April, Date, January}
 import todo_list.{Entry}
 import todo_list_cache
 import todo_list_server
@@ -27,6 +27,18 @@ pub fn empty_cache_test() -> Nil {
   
   let result  = server |> todo_list_server.get_entries(Date(2024, April, 1))
   let expected = []
+  
+  assert result == expected
+}
+
+pub fn adds_elements_to_newly_created_list_test() -> Nil {
+  let cache = todo_list_cache.start()
+  let server = cache |> todo_list_cache.get_todo_list_server("happy_list")
+ 
+  todo_list_server.add_entry(server, #(Date(2024, January, 1), "Happy new year"))
+  
+  let result  = server |> todo_list_server.get_entries(Date(2024, January, 1))
+  let expected = [Entry(Date(2024, January, 1), "Happy new year")]
   
   assert result == expected
 }

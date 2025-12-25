@@ -1,3 +1,4 @@
+import gleam/io
 import gleam/erlang/process.{type Subject}
 import gleam/otp/actor
 import gleam/result
@@ -33,6 +34,7 @@ fn handle_message(state: Nil, message: Message) -> actor.Next(Nil, Message) {
       case result {
         Error(a) -> {
           echo a
+          io.println("Error reading list with name: " <> list_name)
           process.send(subject, todo_list.new())
           actor.continue(state)
         }
