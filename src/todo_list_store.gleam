@@ -1,5 +1,5 @@
-import gleam/io
 import gleam/erlang/process.{type Subject}
+import gleam/io
 import gleam/otp/actor
 import gleam/result
 import simplifile
@@ -8,6 +8,7 @@ import todo_list.{type TodoList}
 pub type Message {
   Save(TodoList, list_name: String)
   Read(Subject(TodoList), list_name: String)
+  Delete(list_name: String)
 }
 
 pub type TodoListDatabase =
@@ -55,6 +56,21 @@ fn handle_message(state: Nil, message: Message) -> actor.Next(Nil, Message) {
         Ok(_) -> actor.continue(state)
       }
     }
+    Delete(list_name:) -> {
+      let file_name = list_name |> to_filename
+      let deletion_result = list_name |> to_filename |> simplifile.delete()
+      case deletion_result {
+        Error(e) -> {
+          echo e
+          Nil
+        }
+        Ok(_) -> {
+          echo "deleted: " <> file_name
+          Nil
+        }
+      }
+      actor.continue(state)
+    }
   }
 }
 
@@ -64,6 +80,10 @@ pub fn save(server: TodoListDatabase, list: TodoList, filename: String) {
 
 pub fn read(server: TodoListDatabase, filename: String) -> TodoList {
   actor.call(server, waiting: 10, sending: Read(_, filename))
+}
+
+pub fn delete(server: TodoListDatabase, filename: String) {
+  actor.send(server, Delete(filename))
 }
 
 fn to_filename(list_name: String) -> String {

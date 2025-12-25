@@ -1,4 +1,6 @@
 import gleam/erlang/process.{type Subject}
+import gleam/io
+import gleam/list
 import gleam/otp/actor
 import gleam/time/calendar.{type Date}
 import todo_list.{type Entry, type TodoList, Entry}
@@ -17,6 +19,8 @@ pub fn start(
   database: Subject(todo_list_store.Message),
 ) -> TodoListServer {
   let stored = todo_list_store.read(database, name)
+  io.println("Initialising server for list: " <> name)
+  echo stored
   let assert Ok(subject) =
     actor.new(#(name, stored, database))
     |> actor.on_message(handle_message)
@@ -32,6 +36,7 @@ fn handle_message(
   case message {
     AddEntry(entry) -> {
       let new_list = the_list |> todo_list.add_entry(Entry(entry.0, entry.1))
+      database |> todo_list_store.save(new_list, name)
       actor.continue(#(name, new_list, database))
     }
     GetEntries(subject, date) -> {

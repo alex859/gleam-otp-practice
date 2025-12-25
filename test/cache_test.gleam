@@ -22,23 +22,25 @@ pub fn populated_cache_test() -> Nil {
 }
 
 pub fn empty_cache_test() -> Nil {
+  todo_list_store.start() |> todo_list_store.delete("another")
   let cache = todo_list_cache.start()
   let server = cache |> todo_list_cache.get_todo_list_server("another")
-  
-  let result  = server |> todo_list_server.get_entries(Date(2024, April, 1))
+
+  let result = server |> todo_list_server.get_entries(Date(2024, April, 1))
   let expected = []
-  
+
   assert result == expected
 }
 
 pub fn adds_elements_to_newly_created_list_test() -> Nil {
   let cache = todo_list_cache.start()
   let server = cache |> todo_list_cache.get_todo_list_server("happy_list")
- 
+
   todo_list_server.add_entry(server, #(Date(2024, January, 1), "Happy new year"))
-  
-  let result  = server |> todo_list_server.get_entries(Date(2024, January, 1))
+
+  let result = server |> todo_list_server.get_entries(Date(2024, January, 1))
   let expected = [Entry(Date(2024, January, 1), "Happy new year")]
-  
+
+  todo_list_store.start() |> todo_list_store.delete("happy_list")
   assert result == expected
 }
