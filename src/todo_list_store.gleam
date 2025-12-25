@@ -33,6 +33,7 @@ fn handle_message(state: Nil, message: Message) -> actor.Next(Nil, Message) {
       case result {
         Error(a) -> {
           echo a
+          process.send(subject, todo_list.new())
           actor.continue(state)
         }
         Ok(list) -> {
