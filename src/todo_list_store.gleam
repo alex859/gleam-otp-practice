@@ -1,22 +1,28 @@
+import gleam/dict.{type Dict}
 import gleam/erlang/process.{type Subject}
-import gleam/io
 import gleam/otp/actor
-import gleam/result
-import simplifile
 import todo_list.{type TodoList}
+import todo_list_store_worker.{type TodoListDatabaseWorker}
 
 pub type Message {
-  Save(TodoList, list_name: String)
-  Read(Subject(TodoList), list_name: String)
-  Delete(list_name: String)
+  GetWorker(Subject(TodoListDatabaseWorker), list_name: String)
 }
 
 pub type TodoListDatabase =
   Subject(Message)
 
 pub fn start() -> TodoListDatabase {
+  let workers =
+    [
+      #(0, todo_list_store_worker.start()),
+      #(1, todo_list_store_worker.start()),
+      #(2, todo_list_store_worker.start()),
+      #(3, todo_list_store_worker.start()),
+    ]
+    |> dict.from_list
+
   let assert Ok(subject) =
-    actor.new(Nil)
+    actor.new(workers)
     |> actor.named(process.new_name("database"))
     |> actor.on_message(handle_message)
     |> actor.start
@@ -24,72 +30,34 @@ pub fn start() -> TodoListDatabase {
   subject.data
 }
 
-fn handle_message(state: Nil, message: Message) -> actor.Next(Nil, Message) {
+fn handle_message(
+  workers: Dict(Int, Subject(todo_list_store_worker.Message)),
+  message: Message,
+) -> actor.Next(Dict(Int, Subject(todo_list_store_worker.Message)), Message) {
   case message {
-    Read(subject, list_name) -> {
-      let result =
-        list_name
-        |> to_filename
-        |> simplifile.read_bits
-        |> result.map(fn(bits) { to_dynamic(bits) })
-      case result {
-        Error(a) -> {
-          echo a
-          io.println("Error reading list with name: " <> list_name)
-          process.send(subject, todo_list.new())
-          actor.continue(state)
-        }
-        Ok(list) -> {
-          process.send(subject, list)
-          actor.continue(state)
-        }
-      }
-    }
-    Save(list, list_name) -> {
-      let result =
-        list |> to_binary |> simplifile.write_bits(list_name |> to_filename, _)
-      case result {
-        Error(a) -> {
-          echo a
-          actor.continue(state)
-        }
-        Ok(_) -> actor.continue(state)
-      }
-    }
-    Delete(list_name:) -> {
-      let deletion_result = list_name |> to_filename |> simplifile.delete()
-      case deletion_result {
-        Error(e) -> {
-          echo e
-          Nil
-        }
-        Ok(_) -> {
-          Nil
-        }
-      }
-      actor.continue(state)
+    GetWorker(subject, list_name) -> {
+      let key = hash(list_name, 4)
+      let assert Ok(worker) = dict.get(workers, key)
+      process.send(subject, worker)
+      actor.continue(workers)
     }
   }
 }
 
 pub fn save(server: TodoListDatabase, list: TodoList, filename: String) {
-  actor.send(server, Save(list, filename))
+  let worker = actor.call(server, waiting: 10, sending: GetWorker(_, filename))
+  todo_list_store_worker.save(worker, list, filename)
 }
 
 pub fn read(server: TodoListDatabase, filename: String) -> TodoList {
-  actor.call(server, waiting: 10, sending: Read(_, filename))
+  let worker = actor.call(server, waiting: 10, sending: GetWorker(_, filename))
+  todo_list_store_worker.read(worker, filename)
 }
 
 pub fn delete(server: TodoListDatabase, filename: String) {
-  actor.send(server, Delete(filename))
+  let worker = actor.call(server, waiting: 10, sending: GetWorker(_, filename))
+  todo_list_store_worker.delete(worker, filename)
 }
 
-fn to_filename(list_name: String) -> String {
-  { "./todo_lists/" <> list_name <> ".data" }
-}
-
-@external(erlang, "erlang", "term_to_binary")
-fn to_binary(message: a) -> BitArray
-
-@external(erlang, "erlang", "binary_to_term")
-fn to_dynamic(bytes: BitArray) -> TodoList
+@external(erlang, "erlang", "phash2")
+fn hash(str: String, n: Int) -> Int
